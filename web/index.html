@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Mis libros</title>
+  <style>
+    body { font-family: sans-serif; font-size: 22px; max-width: 720px; margin: 40px auto; }
+    input, button { font-size: 22px; margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <h1>Mis libros</h1>
+  <ul id="lista"><li>Cargando…</li></ul>
+  <form id="nuevo">
+    <input name="titulo" placeholder="Título" required>
+    <input name="autor" placeholder="Autor" required>
+    <button>Agregar</button>
+  </form>
+  <script>
+    // La única línea que cambiás: la dirección pública de tu API, sin barra al final.
+    const API = "https://api-libros-m2bo.onrender.com";
+
+    const lista = document.getElementById("lista");
+    const nuevo = document.getElementById("nuevo");
+
+    async function cargar() {
+      try {
+        const respuesta = await fetch(API + "/libros");
+        const libros = await respuesta.json();
+        lista.innerHTML = "";
+        for (const libro of libros) {
+          const item = document.createElement("li");
+          item.textContent = libro.titulo + " · " + libro.autor;
+          lista.appendChild(item);
+        }
+        if (libros.length === 0) lista.innerHTML = "<li>Todavía no hay libros.</li>";
+      } catch (error) {
+        lista.innerHTML = "<li>No pude conectar con la API.</li>";
+      }
+    }
+
+    nuevo.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const datos = Object.fromEntries(new FormData(nuevo));
+      await fetch(API + "/libros", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos),
+      });
+      nuevo.reset();
+      cargar();
+    });
+
+    cargar();
+  </script>
+</body>
+</html>
