@@ -1,16 +1,28 @@
+import logging
 import os
 import sqlite3
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 load_dotenv()
 
 BASE_DATOS = os.getenv("BASE_DATOS", "libros.db")
 CLAVE_ADMIN = os.getenv("CLAVE_ADMIN")
+ORIGEN_WEB = os.getenv("ORIGEN_WEB", "")
+
+logging.basicConfig(level=logging.INFO)
+registro = logging.getLogger("api-libros")
 
 app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[ORIGEN_WEB],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 def conectar():
@@ -56,6 +68,7 @@ def crear_libro(libro: LibroNuevo):
     conexion.commit()
     nuevo_id = cursor.lastrowid
     conexion.close()
+    registro.info("Libro creado: " + libro.titulo)
     return {"id": nuevo_id, "titulo": libro.titulo, "autor": libro.autor}
 
 
