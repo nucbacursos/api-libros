@@ -75,13 +75,22 @@ def crear_libro(libro: LibroNuevo):
 @app.get("/libros", response_model=list[Libro])
 def listar_libros():
     conexion = conectar()
-    filas = conexion.execute("SELECT * FROM libros").fetchall()
+    filas = conexion.execute("SELECT * FROM libros ORDER BY titulo").fetchall()
     conexion.close()
     libros = []
     for fila in filas:
         libros.append(dict(fila))
     return libros
 
+
+@app.get("/libros/buscar", response_model=list[Libro])
+def buscar_libros(autor: str):
+    conexion = conectar()
+    filas = conexion.execute(
+        "SELECT * FROM libros WHERE autor LIKE '%' || ? || '%'", (autor,)
+    ).fetchall()
+    conexion.close()
+    return [dict(fila) for fila in filas]
 
 @app.get("/libros/{libro_id}", response_model=Libro)
 def ver_libro(libro_id: int):
